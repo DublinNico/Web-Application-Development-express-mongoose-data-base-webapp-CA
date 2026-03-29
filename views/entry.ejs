@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<!-- Technology: HTML5 - Document Structure -->
+<html lang="en">
+    <!-- Technology: EJS - Server-side Templating Engine -->
+    <%- include("./partials/head.ejs") %>
+    <body>
+        <%- include ("./partials/nav.ejs") %>
+        <div id="viewEntry">  
+        <div class="container mt-4">
+            <div class="card custom-card">
+                <div class="card-body">
+            <h2 class="card-title"><%= entry.title %></h2>
+            <p class="entryShortDesc"><%= entry.shortDesc %></p>
+            <% if (entry.image) { %>
+            <img src="/uploads/<%= entry.image %>" alt="<%= entry.title %>" class="image-responsive">
+            <% } %><br><br>
+            <p style="text-align: justify; padding: 20px;"><%= entry.body %></p>
+        </div>
+            <p>Created on: <%= entry.createdAt %></p>
+            <p>Updated on: <%= entry.updatedAt %></p>
+            </div><br>
+            
+            <button type="button" id="deleteBtn"  data-id="<%= entry._id %>">Delete</button>
+            <button type="button" id="editBtn">Update</button>
+        </div>
+    </div>
+    
+<div id="editEntry" style="display:none;">  
+    <!-- @author: Tony Nicoletti, 24210391  -->
+            
+     <div class="container mt-4"> 
+        <!-- @author: Tony Nicoletti, 24210391  -->    
+   
+            <div class="card custom-card">
+    <form action="/<%= entry._id %>" method="post">
+                    <input type="text" required name="id" value="<%= entry._id %>" hidden><br>
+                <label>Dog Breed</label><br>
+                    <input type="text" required name="title" value="<%= entry.title %>"><br>
+                <label>Quick Summary</label><br>
+                     <input type="text" required name="shortDesc" value="<%= entry.shortDesc %>"><br>
+                <label>Dog Details</label><br>
+                <textarea cols="30" rows="10" required name="body"><%= entry.body%></textarea><br><br>
+                
+                <label>Update Image (optional)</label><br>
+                <input type="file" id="updateImageInput" name="dog_image" accept="image/*"><br><br>
+                <% if (entry.image) { %>
+                <div id="currentImage">
+                    <p>Current image:</p>
+                    <img src="/uploads/<%= entry.image %>" alt="Current" style="max-width: 200px;">
+                </div>
+                <% } %>
+                <br>
+                
+                <button type="button" id="saveBtn" class="button">Save entry</button><br><br>
+                
+            </form>
+             </div>
+             </div>  
+             </div>
+            <%- include ("./partials/footer.ejs") %>
+            
+    </body>
+    <script>
+        // Technology: JavaScript DOM API - DOM Element Selection and Manipulation
+        // Technology: Fetch API - Asynchronous HTTP Requests
+
+        const deleteBtnElement = document.getElementById("deleteBtn");
+        const viewEntryDivElement = document.getElementById("viewEntry");
+        const editEntryDivElement = document.getElementById("editEntry");
+        const editBtnElement = document.getElementById("editBtn");
+        const saveBtnElement = document.getElementById("saveBtn");
+        const updateImageInput = document.getElementById("updateImageInput");
+
+        if (editBtnElement) {
+            editBtnElement.addEventListener("click", (e) => {
+                viewEntryDivElement.style.display = "none";
+                editEntryDivElement.style.display = "block";
+            });
+        }
+
+        if (saveBtnElement) {
+            saveBtnElement.addEventListener("click", async (e) => {
+                e.preventDefault();
+                const form = saveBtnElement.closest("form");
+                const entryId = document.getElementById("deleteBtn").dataset.id;
+                const title = form.querySelector("input[name='title']").value;
+                const shortDesc = form.querySelector("input[name='shortDesc']").value;
+                const body = form.querySelector("textarea[name='body']").value;
+                
+                // @ reference
+                
+                // Check if there's a new image to upload
+                const file = updateImageInput.files[0];
+                let imageFilename = null;
+                
+                if (file) {
+                    // Technology: Fetch API FormData - Multi-part File Upload
+                    const formData = new FormData();
+                    formData.append("dog_image", file);
+                    
+                    try {
+                        const uploadResponse = await fetch("/upload", {
+                            method: "POST",
+                            body: formData
+                        });
+                        const uploadData = await uploadResponse.json();
+                        
+                        if (uploadData.file) {
+                            imageFilename = uploadData.file.replace("uploads/", "");
+                        } else {
+                            alert("Image upload failed: " + (uploadData.msg || "Unknown error"));
+                            return;
+                        }
+                    } catch (error) {
+                        console.error("Upload error:", error);
+                        alert("Error uploading image");
+                        return;
+                    }
+                }
+                
+                const data = {
+                    title: title,
+                    shortDesc: shortDesc,
+                    body: body
+                };
+                
+                // Add image to update data if a new one was uploaded
+                if (imageFilename) {
+                    data.image = imageFilename;
+                }
+                
+                fetch(`/${entryId}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                })
+                .then((response) => {
+                    if (response.ok) {
+                     
+                        window.location.reload();
+                    } else {
+                        console.log("Save failed:", response.status);
+                    }
+                })
+                .catch((error) => console.log("Save error:", error));
+            });
+        }
+
+        if (deleteBtnElement) {
+            deleteBtnElement.addEventListener("click", (e) => {
+                e.preventDefault();
+                const entryId = deleteBtnElement.dataset.id;
+                const backEndPoint = `/${entryId}`;
+                
+                fetch(backEndPoint, {
+                    method: "DELETE"
+                })
+                .then((response) => response.json())
+                .then((responseJson) => {
+                    window.location.href = responseJson.redirect;
+                })
+                .catch((error) => console.log("Delete error:", error));
+            });
+        }
+        
+    </script>
+</html>

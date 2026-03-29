@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <%- include ("./partials/head.ejs") %>
+    </head>
+    <body>
+      <%- include ("./partials/nav.ejs") %>
+      <%= typeof msg != 'undefined' ? msg : '' %>
+
+      <!-- @author: Tony Nicoletti, 24210391  -->
+      <div class="container mt-4">
+        <div class="card custom-card">
+          <div class="card-body">
+          <br><img src="/images/banner4.png" alt="Dog Api" style="width:60%;"><br><br>
+       <form action="/" method="Post" id="entryForm" enctype="multipart/form-data">
+            <label>Dog Breed</label><br>
+            <input type="text" required name="title"><br>
+            <label>Quick Summary</label><br>
+            <input type="text" required name="shortDesc"><br>
+            <label>Dog Details</label><br>
+            <textarea cols="30" rows="10" required name="body"></textarea><br><br>
+
+            <label>Upload Image</label>
+            <input type="file" name="dog_image"><br><br>
+
+            <button type="submit" class="button">Save to Database</button><br><br>
+       </form>
+          </div>
+        </div>
+      </div>
+    </body>
+    <%- include ("./partials/footer.ejs") %>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!-- Technology: HTML5 - Page Structure -->
+<html>  
+<!-- Technology: EJS - Server-side Template Engine with Partials -->
+<%- include ("./partials/head.ejs") %>
+    <body>
+        <%- include ("./partials/nav.ejs") %>
+        <div class="container mt-4">
+            <div class="card custom-card">
+                <img src="/images/banner.png" class="entry-image" style="width:100%; height:auto"/></div>
+                <h3 style="color:#ffffff; margin-top:20px">Click on a card to read, update or delete</h3><br>
+                <!-- @author: Tony Nicoletti, 24210391  -->
+                <div class="grid-container">
+            <!-- Technology: EJS Template Tags - Server-side Logic and Iteration -->
+            <% if (entries.length) {
+             entries.forEach(entry=> { %>
+                <div class="item">   
+            <a href="/<%=entry._id %>">  
+                <h2><%= entry.title %></h2>
+                <div class="entryShort">
+                <p><%= entry.shortDesc %></p>
+                </a>
+               </div>
+               </div>
+            <% });
+        } else {%>
+            <p>There are no entries right now.</p>
+        <% } %>
+        </div>
+     
+        </div>
+    </body>
+       <%- include ("./partials/footer.ejs") %>
+</html>

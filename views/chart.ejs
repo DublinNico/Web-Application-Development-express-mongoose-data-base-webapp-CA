@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<%- include ("./partials/head.ejs") %>
+        <title>Chart</title>
+        <%- include ("./partials/nav.ejs") %>
+  <!-- @author: Tony Nicoletti, 24210391  -->
+    <div class="container mt-4">
+        <div class="col-md-6 offset-md-3 my-5">
+            <div class="card custom-card">
+                <div class="card-body">
+                    <h2>Dog Licences Dublin - 23/24</h2>
+                    <hr>
+                </div>
+        <div class="card-body">
+            <canvas id="myChart"></canvas>
+        </div>
+            </div>
+        </div>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.5.3/papaparse.min.js"></script>
+
+<script>
+  // Technology: Chart.js - Data Visualization Library
+  // Technology: Canvas Element - HTML5 Graphics Rendering
+  let myChart = document.getElementById('myChart').getContext('2d');
+  // @author: Tony Nicoletti, 24210391 
+  // @reference https://www.chartjs.org/docs/latest/charts/bar.html
+  let dogLicenceChart = new Chart(myChart, {
+    type:'bar', 
+    data: {
+      labels:['Year', 'Month', 'Annual', 'Lifetime'],
+      datasets:[
+       
+        {
+          label:  '2023 Annual',
+          data: [635, 562, 561, 451, 918, 516, 766, 838, 759, 670, 662, 626]
+        },
+        {
+          label: '2024 Annual',
+          data: [945, 915, 662, 631, 1193, 738, 841, 680, 762, 719, 0, 0]
+
+        }
+      ]
+    },
+    options: {}
+  });
+
+</script>
+
+        <%- include ("./partials/footer.ejs") %>
+</html>
